@@ -6,48 +6,56 @@ on:
     tags: '*'
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
-  tox:
+  test:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        include:
-        - {env: py311, python: '3.11'}
-        - {env: py313, python: '3.13'}
+        python-version: ['3.11', '3.13']
     steps:
-    - uses: actions/checkout@v4
-    - uses: actions/setup-python@v5
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       with:
-        python-version: ${{ matrix.python }}
-    - run: python -mpip install --upgrade setuptools tox virtualenv
-    - run: tox -e ${{ matrix.env }}
+        persist-credentials: false
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      with:
+        version: '0.14.0'
+        python-version: ${{ matrix.python-version }}
+    - run: uv run --locked coverage run -m pytest tests
+    - run: uv run --locked coverage report
 
   pre-commit:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
-    - uses: actions/setup-python@v5
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       with:
+        persist-credentials: false
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      with:
+        version: '0.14.0'
         python-version: '3.13'
-    - uses: pre-commit/action@v3.0.1
+    - run: uv run --locked pre-commit run --all-files --show-diff-on-failure
 
   build:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
-    - uses: actions/setup-python@v5
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       with:
+        persist-credentials: false
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      with:
+        version: '0.14.0'
         python-version: '3.13'
-    - run: |
-        pip install build
-        python -m build
-    - uses: actions/upload-artifact@v4
+    - run: uv build
+    - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
       with:
         name: ${{ github.sha }}
         path: dist/*
 
   collector:
-    needs: [build, pre-commit, tox]
+    needs: [build, pre-commit, test]
     if: always()
     runs-on: ubuntu-latest
     steps:

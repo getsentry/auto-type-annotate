@@ -1,4 +1,4 @@
 *.egg-info
 *.pyc
 /.coverage
-/.tox
+/.venv

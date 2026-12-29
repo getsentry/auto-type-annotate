@@ -1,0 +1,59 @@
+[project]
+name = "auto_type_annotate"
+version = "1.1.2"
+description = "automatically add annotations to untyped python code!"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Sentry", email = "oss@sentry.io" }]
+requires-python = ">=3.11"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: Implementation :: CPython",
+]
+dependencies = [
+    "mypy>=1.15.0",
+    "pyupgrade>=3.19.1",
+    "tokenize-rt>=6.1.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/getsentry/auto-type-annotate"
+
+[project.scripts]
+auto-type-annotate = "auto_type_annotate:main"
+
+[dependency-groups]
+dev = [
+    "covdefaults>=2.1.0",
+    "coverage",
+    "pre-commit",
+    "pytest",
+]
+
+[build-system]
+# 77 is the first setuptools that reads `license` as an SPDX expression.
+requires = ["setuptools >= 77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+py-modules = ["auto_type_annotate"]
+
+[tool.autopep8]
+ignore = "E265,E501,W504"
+
+[tool.coverage.run]
+plugins = ["covdefaults"]
+
+[tool.mypy]
+check_untyped_defs = true
+disallow_any_generics = true
+disallow_incomplete_defs = true
+disallow_untyped_defs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = ["testing.*", "tests.*"]
+disallow_untyped_defs = false
